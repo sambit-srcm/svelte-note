@@ -35,9 +35,7 @@ body {
 	margin: 0;
 	color: var(--ink);
 	font-family: var(--font-body);
-	background:
-		radial-gradient(circle at top right, rgba(13, 148, 136, 0.16), transparent 28%),
-		linear-gradient(180deg, #f7faf7 0%, var(--bg) 45%, var(--bg-deep) 100%);
+	background: var(--bg);
 	line-height: 1.5;
 }
 
@@ -97,7 +95,7 @@ img {
 	width: 14px;
 	height: 14px;
 	border-radius: 4px;
-	background: linear-gradient(135deg, #0d9488, #65a30d);
+	background: var(--accent);
 	box-shadow: 0 0 0 4px rgba(13, 148, 136, 0.12);
 }
 
@@ -135,7 +133,7 @@ img {
 	padding: clamp(28px, 5vw, 48px);
 	border: 1px solid var(--line);
 	border-radius: calc(var(--radius) + 8px);
-	background: linear-gradient(145deg, rgba(255, 255, 255, 0.92), rgba(209, 250, 229, 0.55));
+	background: var(--bg-elevated, #fff);
 	box-shadow: var(--shadow);
 }
 

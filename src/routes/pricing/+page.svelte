@@ -42,6 +42,6 @@
 	.featured {
 		box-shadow: var(--shadow);
 		border-color: rgba(13, 148, 136, 0.45);
-		background: linear-gradient(160deg, rgba(255, 255, 255, 0.95), rgba(204, 251, 241, 0.7));
+		background: #fff;
 	}
 </style>

@@ -24,7 +24,7 @@ export const actions: Actions = {
 			});
 		}
 
-		const note = await createNote({ title, body });
-		redirect(303, `/notes/${note.id}`);
+		await createNote({ title, body });
+		redirect(303, '/notes');
 	}
 };

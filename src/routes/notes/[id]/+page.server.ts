@@ -32,7 +32,7 @@ export const actions: Actions = {
 			error(404, 'Note not found');
 		}
 
-		return { success: true, note: updated };
+		redirect(303, '/notes');
 	},
 
 	delete: async ({ params }) => {

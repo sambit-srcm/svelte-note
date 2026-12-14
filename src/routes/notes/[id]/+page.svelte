@@ -4,7 +4,7 @@
 
 	let { data, form }: PageProps = $props();
 
-	const note = $derived(form?.note ?? data.note);
+	const note = $derived(data.note);
 	const titleValue = $derived(form?.title ?? note.title);
 	const bodyValue = $derived(form?.body ?? note.body);
 
@@ -28,10 +28,6 @@
 	</div>
 	<a class="btn btn-secondary" href={resolve('/notes')}>All notes</a>
 </section>
-
-{#if form?.success}
-	<p class="flash">Saved</p>
-{/if}
 
 {#if form?.message}
 	<p class="error">{form.message}</p>

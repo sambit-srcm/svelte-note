@@ -8,7 +8,7 @@ Built with SvelteKit SSR. Separate from `prod-react-app` and `my-capacitor-app`.
 
 - SvelteKit 3 + Svelte 5
 - TypeScript
-- `@sveltejs/adapter-node` for production SSR
+- `@sveltejs/adapter-vercel` for Vercel SSR
 - File-backed notes store in `.data/notes.json`
 - ESLint, Prettier, Husky, lint-staged
 - Vitest + Testing Library
@@ -30,9 +30,8 @@ Built with SvelteKit SSR. Separate from `prod-react-app` and `my-capacitor-app`.
 
 ```bash
 npm run dev           # local SSR dev server
-npm run build         # production Node build → build/
+npm run build         # production Vercel build
 npm run preview       # preview production build
-npm start             # run adapter-node server
 npm run check         # svelte-check
 npm run lint          # ESLint
 npm run format        # Prettier write

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { pageTitle } from '#lib/seo';
 	import { resolve } from '$app/paths';
 	import NoteCard from '#lib/components/NoteCard.svelte';
 	import type { PageProps } from './$types';
@@ -7,7 +8,8 @@
 </script>
 
 <svelte:head>
-	<title>Notes — Note-on</title>
+	<title>{pageTitle('Notes')}</title>
+	<meta name="description" content="Browse, create, and manage your Note-on workspace." />
 </svelte:head>
 
 <section class="page-header">

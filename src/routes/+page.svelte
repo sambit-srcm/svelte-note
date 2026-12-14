@@ -1,17 +1,23 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
+	import { pageTitle, siteDescription, siteName } from '#lib/seo';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
+
+	const title = pageTitle();
 </script>
 
 <svelte:head>
-	<title>Note-on — personal notes that stay out of the way</title>
+	<title>{title}</title>
+	<meta name="description" content={siteDescription} />
+	<meta property="og:title" content={title} />
+	<meta property="og:description" content={siteDescription} />
 </svelte:head>
 
 <section class="hero">
 	<p class="eyebrow">Personal notes</p>
-	<h1>Note-on</h1>
+	<h1>{siteName}</h1>
 	<p class="lede">
 		Note-on helps you catch ideas before they disappear — quick notes for meetings, errands, and
 		side projects, kept simple so you’ll actually use them.

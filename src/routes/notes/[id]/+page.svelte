@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
+	import { pageTitle } from '#lib/seo';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -17,7 +18,9 @@
 </script>
 
 <svelte:head>
-	<title>{note.title} — Note-on</title>
+	<title>{pageTitle(note.title)}</title>
+	<meta name="description" content={`Edit “${note.title}” in your Note-on workspace.`} />
+	<meta name="robots" content="noindex" />
 </svelte:head>
 
 <section class="page-header">

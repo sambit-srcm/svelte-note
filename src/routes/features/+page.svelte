@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { pageTitle } from '#lib/seo';
 	import { resolve } from '$app/paths';
 	import type { PageProps } from './$types';
 
@@ -6,7 +7,8 @@
 </script>
 
 <svelte:head>
-	<title>Features — Note-on</title>
+	<title>{pageTitle('Features')}</title>
+	<meta name="description" content="Everything you need for everyday note taking with Note-on." />
 </svelte:head>
 
 <section class="page-header">

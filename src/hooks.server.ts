@@ -10,6 +10,17 @@ if (dsn) {
 	});
 }
 
+const baseHandle = async ({
+	event,
+	resolve
+}: {
+	event: Parameters<Parameters<typeof sequence>[0]>[0]['event'];
+	resolve: Parameters<Parameters<typeof sequence>[0]>[0]['resolve'];
+}) =>
+	resolve(event, {
+		preload: ({ type }) => type === 'js' || type === 'css' || type === 'font'
+	});
+
 export const handleError = dsn
 	? handleErrorWithSentry()
 	: ({ error }: { error: unknown }) => {
@@ -17,12 +28,4 @@ export const handleError = dsn
 			return { message: 'Internal Error' };
 		};
 
-export const handle = dsn
-	? sequence(sentryHandle())
-	: ({
-			event,
-			resolve
-		}: {
-			event: Parameters<Parameters<typeof sequence>[0]>[0]['event'];
-			resolve: Parameters<Parameters<typeof sequence>[0]>[0]['resolve'];
-		}) => resolve(event);
+export const handle = dsn ? sequence(sentryHandle(), baseHandle) : sequence(baseHandle);

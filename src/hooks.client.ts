@@ -9,4 +9,9 @@ if (dsn) {
 	});
 }
 
-export const handleError = handleErrorWithSentry();
+export const handleError = dsn
+	? handleErrorWithSentry()
+	: ({ error }: { error: unknown }) => {
+			console.error(error);
+			return { message: 'Internal Error' };
+		};

@@ -10,6 +10,19 @@ if (dsn) {
 	});
 }
 
-export const handleError = handleErrorWithSentry();
+export const handleError = dsn
+	? handleErrorWithSentry()
+	: ({ error }: { error: unknown }) => {
+			console.error(error);
+			return { message: 'Internal Error' };
+		};
 
-export const handle = sequence(sentryHandle());
+export const handle = dsn
+	? sequence(sentryHandle())
+	: ({
+			event,
+			resolve
+		}: {
+			event: Parameters<Parameters<typeof sequence>[0]>[0]['event'];
+			resolve: Parameters<Parameters<typeof sequence>[0]>[0]['resolve'];
+		}) => resolve(event);

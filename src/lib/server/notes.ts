@@ -11,6 +11,11 @@ function getStorePaths() {
 	};
 }
 
+/** Vercel/serverless filesystems are ephemeral or read-only for app dirs. */
+function preferMemoryStore(): boolean {
+	return process.env.VERCEL === '1' || process.env.NOTE_ON_MEMORY_STORE === '1';
+}
+
 const seedNotes: Note[] = [
 	{
 		id: 'welcome',
@@ -28,27 +33,74 @@ const seedNotes: Note[] = [
 	}
 ];
 
-async function ensureStore(): Promise<Note[]> {
-	const { dataDir, dataFile } = getStorePaths();
-	await mkdir(dataDir, { recursive: true });
+let memoryStore: Note[] | null = null;
+let forcedMemory = false;
+
+function cloneSeed(): Note[] {
+	return structuredClone(seedNotes);
+}
+
+async function readFileStore(): Promise<Note[] | null> {
+	const { dataFile } = getStorePaths();
 
 	try {
 		const raw = await readFile(dataFile, 'utf8');
 		const parsed: unknown = JSON.parse(raw);
 		if (!Array.isArray(parsed)) {
-			throw new Error('Invalid notes store');
+			return null;
 		}
 		return parsed as Note[];
 	} catch {
-		await writeFile(dataFile, JSON.stringify(seedNotes, null, 2), 'utf8');
-		return structuredClone(seedNotes);
+		return null;
 	}
 }
 
-async function saveStore(notes: Note[]): Promise<void> {
+async function writeFileStore(notes: Note[]): Promise<boolean> {
 	const { dataDir, dataFile } = getStorePaths();
-	await mkdir(dataDir, { recursive: true });
-	await writeFile(dataFile, JSON.stringify(notes, null, 2), 'utf8');
+
+	try {
+		await mkdir(dataDir, { recursive: true });
+		await writeFile(dataFile, JSON.stringify(notes, null, 2), 'utf8');
+		return true;
+	} catch (error) {
+		console.warn('Notes file store unavailable; using in-memory store', error);
+		forcedMemory = true;
+		return false;
+	}
+}
+
+async function ensureStore(): Promise<Note[]> {
+	if (preferMemoryStore() || forcedMemory) {
+		memoryStore ??= cloneSeed();
+		return structuredClone(memoryStore);
+	}
+
+	const existing = await readFileStore();
+	if (existing) {
+		return existing;
+	}
+
+	const seeded = cloneSeed();
+	const wrote = await writeFileStore(seeded);
+	if (!wrote) {
+		memoryStore = structuredClone(seeded);
+		return structuredClone(memoryStore);
+	}
+
+	return seeded;
+}
+
+async function saveStore(notes: Note[]): Promise<void> {
+	memoryStore = structuredClone(notes);
+
+	if (preferMemoryStore() || forcedMemory) {
+		return;
+	}
+
+	const wrote = await writeFileStore(notes);
+	if (!wrote) {
+		// Keep memoryStore as source of truth for this instance.
+	}
 }
 
 export async function listNotes(): Promise<Note[]> {

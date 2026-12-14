@@ -1,0 +1,21 @@
+# Package Managers
+package-lock.json
+pnpm-lock.yaml
+yarn.lock
+bun.lock
+bun.lockb
+
+# Build / generated
+/build
+/.svelte-kit
+/coverage
+/test-results
+/playwright-report
+/blob-report
+.data
+
+# Static binaries / assets
+/static/
+
+# Misc
+/node_modules

@@ -1,3 +1,5 @@
+import { CLIENT_HEADER } from '#lib/api/client-kind';
+
 /**
  * Origins the Capacitor WebView uses when it serves the bundled app:
  * - Android: https://localhost (default) or http://localhost (local dev builds)
@@ -31,7 +33,7 @@ export function corsHeadersFor(
 	return {
 		'access-control-allow-origin': origin,
 		'access-control-allow-methods': 'GET, POST, PUT, DELETE, OPTIONS',
-		'access-control-allow-headers': 'content-type, accept',
+		'access-control-allow-headers': `content-type, accept, ${CLIENT_HEADER}`,
 		'access-control-max-age': '600',
 		vary: 'Origin'
 	};

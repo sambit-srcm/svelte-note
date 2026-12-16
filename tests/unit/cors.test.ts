@@ -20,6 +20,11 @@ describe('corsHeadersFor', () => {
 		expect(headers?.['access-control-allow-origin']).not.toBe('*');
 	});
 
+	it('allows the client label header in preflight', () => {
+		const headers = corsHeadersFor('capacitor://localhost', DEFAULT_ALLOWED_ORIGINS);
+		expect(headers?.['access-control-allow-headers']).toContain('x-note-on-client');
+	});
+
 	it('rejects unknown and missing origins', () => {
 		expect(corsHeadersFor('https://evil.example', DEFAULT_ALLOWED_ORIGINS)).toBeNull();
 		expect(corsHeadersFor(null, DEFAULT_ALLOWED_ORIGINS)).toBeNull();

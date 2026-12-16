@@ -57,6 +57,7 @@ test.describe('notes JSON API', () => {
 		});
 		expect(allowed.status()).toBe(204);
 		expect(allowed.headers()['access-control-allow-origin']).toBe('capacitor://localhost');
+		expect(allowed.headers()['access-control-allow-headers']).toContain('x-note-on-client');
 
 		const denied = await request.fetch('/api/notes', {
 			method: 'OPTIONS',

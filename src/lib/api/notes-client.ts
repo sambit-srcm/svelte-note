@@ -1,3 +1,4 @@
+import { CLIENT_HEADER, getClientKind } from '#lib/api/client-kind';
 import { isNote } from '#lib/notes/validation';
 import type { Note, NoteInput } from '#lib/types';
 
@@ -66,6 +67,7 @@ export function createNotesApi(fetchFn: FetchFn = fetch, baseUrl: string = getAp
 				...init,
 				headers: {
 					accept: 'application/json',
+					[CLIENT_HEADER]: getClientKind(),
 					...(isMutation ? { 'content-type': 'application/json' } : {}),
 					...init.headers
 				},

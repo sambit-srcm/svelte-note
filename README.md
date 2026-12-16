@@ -46,6 +46,30 @@ Errors are `{ error: { code, message } }`. Mutating requests must send `content-
 CORS is enabled for `/api/*` for the Capacitor origins (`https://localhost`, `http://localhost`,
 `capacitor://localhost`). Add more with `CORS_ALLOWED_ORIGINS` (comma-separated).
 
+## API request logs
+
+Every `/api/*` request writes one structured JSON line (Vercel: Project -> Logs -> Runtime Logs;
+locally: the terminal running the dev server):
+
+```json
+{
+	"event": "api_request",
+	"level": "info",
+	"method": "PUT",
+	"route": "/api/notes/[id]",
+	"status": 200,
+	"durationMs": 13,
+	"client": "mobile",
+	"origin": "capacitor://localhost"
+}
+```
+
+- `client` is `web`, `mobile` or `unknown`. The apps send an `x-note-on-client` header; older mobile builds
+  are recognised by their Capacitor `origin`. The label is for debugging only, never for authorization.
+- `route` is the route pattern, so note ids, titles and bodies are never logged.
+- Filter in Vercel with `"client":"mobile"` or `"status":500`. `OPTIONS` lines are CORS preflights
+  (cross-origin callers such as the mobile app).
+
 ## Mobile (Capacitor)
 
 `mobile/` bundles a static build of this app (`npm run build:mobile`, needs `VITE_API_BASE`) that hydrates from the API above.

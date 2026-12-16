@@ -66,4 +66,16 @@ describe('createNotesApi', () => {
 	it('treats 204 as a successful delete', async () => {
 		await expect(createNotesApi(respond(null, 204), '').remove('n1')).resolves.toBeUndefined();
 	});
+
+	it('labels every request with the client kind', async () => {
+		let sent: Headers | undefined;
+		const fetchFn: typeof fetch = (_input, init) => {
+			sent = new Headers(init?.headers);
+			return Promise.resolve(Response.json({ notes: [] }));
+		};
+
+		await createNotesApi(fetchFn, '').list();
+
+		expect(sent?.get('x-note-on-client')).toBe('web');
+	});
 });

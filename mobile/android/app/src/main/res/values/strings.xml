@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Note-on</string>
+    <string name="title_activity_main">Note-on</string>
+    <string name="package_name">com.noteon.app</string>
+    <string name="custom_url_scheme">com.noteon.app</string>
+</resources>

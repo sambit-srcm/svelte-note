@@ -1,10 +1,31 @@
 <script lang="ts">
+	import { createNotesApi, describeError } from '#lib/api/notes-client';
+	import { useHydrated } from '#lib/hydration.svelte';
 	import { pageTitle } from '#lib/seo';
+	import { invalidate } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import NoteCard from '#lib/components/NoteCard.svelte';
 	import type { PageProps } from './$types';
 
-	let { data, form }: PageProps = $props();
+	let { data }: PageProps = $props();
+
+	const hydrated = useHydrated();
+	let errorMessage = $state('');
+	let deletingId = $state<string | null>(null);
+
+	async function deleteNote(id: string) {
+		errorMessage = '';
+		deletingId = id;
+
+		try {
+			await createNotesApi().remove(id);
+			await invalidate('app:notes');
+		} catch (cause) {
+			errorMessage = describeError(cause);
+		} finally {
+			deletingId = null;
+		}
+	}
 </script>
 
 <svelte:head>
@@ -21,8 +42,8 @@
 	<a class="btn btn-primary" href={resolve('/notes/new')}>New note</a>
 </section>
 
-{#if form?.message}
-	<p class="error">{form.message}</p>
+{#if errorMessage}
+	<p class="error" role="alert">{errorMessage}</p>
 {/if}
 
 {#if data.notes.length === 0}
@@ -35,10 +56,15 @@
 		{#each data.notes as note (note.id)}
 			<div>
 				<NoteCard {note} />
-				<form method="POST" action="?/delete" style="margin-top: 8px;">
-					<input type="hidden" name="id" value={note.id} />
-					<button class="btn btn-danger" type="submit">Delete</button>
-				</form>
+				<button
+					class="btn btn-danger"
+					type="button"
+					style="margin-top: 8px;"
+					disabled={!hydrated.ready || deletingId === note.id}
+					onclick={() => deleteNote(note.id)}
+				>
+					{deletingId === note.id ? 'Deleting…' : 'Delete'}
+				</button>
 			</div>
 		{/each}
 	</section>

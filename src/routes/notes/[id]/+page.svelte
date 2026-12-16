@@ -1,13 +1,23 @@
 <script lang="ts">
-	import { resolve } from '$app/paths';
+	import { createNotesApi, describeError } from '#lib/api/notes-client';
+	import { useHydrated } from '#lib/hydration.svelte';
+	import { parseNoteInput } from '#lib/notes/validation';
 	import { pageTitle } from '#lib/seo';
+	import { goto } from '$app/navigation';
+	import { resolve } from '$app/paths';
 	import type { PageProps } from './$types';
 
-	let { data, form }: PageProps = $props();
+	let { data }: PageProps = $props();
 
 	const note = $derived(data.note);
-	const titleValue = $derived(form?.title ?? note.title);
-	const bodyValue = $derived(form?.body ?? note.body);
+	const hydrated = useHydrated();
+
+	// Writable deriveds: reset to the loaded note whenever `data` changes.
+	let title = $derived(note.title);
+	let body = $derived(note.body);
+	let errorMessage = $state('');
+	let saving = $state(false);
+	let deleting = $state(false);
 
 	const updatedLabel = $derived(
 		new Intl.DateTimeFormat('en', {
@@ -15,6 +25,40 @@
 			timeStyle: 'short'
 		}).format(new Date(note.updatedAt))
 	);
+
+	async function save(event: SubmitEvent) {
+		event.preventDefault();
+		errorMessage = '';
+
+		const parsed = parseNoteInput({ title, body });
+		if (!parsed.ok) {
+			errorMessage = parsed.message;
+			return;
+		}
+
+		saving = true;
+		try {
+			await createNotesApi().update(note.id, parsed.value);
+			await goto(resolve('/notes'), { invalidate: ['app:notes'] });
+		} catch (cause) {
+			errorMessage = describeError(cause);
+		} finally {
+			saving = false;
+		}
+	}
+
+	async function remove() {
+		errorMessage = '';
+		deleting = true;
+		try {
+			await createNotesApi().remove(note.id);
+			await goto(resolve('/notes'), { invalidate: ['app:notes'] });
+		} catch (cause) {
+			errorMessage = describeError(cause);
+		} finally {
+			deleting = false;
+		}
+	}
 </script>
 
 <svelte:head>
@@ -32,24 +76,32 @@
 	<a class="btn btn-secondary" href={resolve('/notes')}>All notes</a>
 </section>
 
-{#if form?.message}
-	<p class="error">{form.message}</p>
+{#if errorMessage}
+	<p class="error" role="alert">{errorMessage}</p>
 {/if}
 
-<form class="panel form-stack" method="POST" action="?/save" style="padding: 20px;">
+<form class="panel form-stack" onsubmit={save} style="padding: 20px;">
 	<label>
 		Title
-		<input name="title" value={titleValue} />
+		<input name="title" bind:value={title} />
 	</label>
 	<label>
 		Body
-		<textarea name="body">{bodyValue}</textarea>
+		<textarea name="body" bind:value={body}></textarea>
 	</label>
 	<div class="toolbar">
-		<button class="btn btn-primary" type="submit">Save changes</button>
+		<button class="btn btn-primary" type="submit" disabled={!hydrated.ready || saving || deleting}>
+			{saving ? 'Saving…' : 'Save changes'}
+		</button>
 	</div>
 </form>
 
-<form method="POST" action="?/delete" style="margin-top: 12px;">
-	<button class="btn btn-danger" type="submit">Delete note</button>
-</form>
+<button
+	class="btn btn-danger"
+	type="button"
+	style="margin-top: 12px;"
+	disabled={!hydrated.ready || saving || deleting}
+	onclick={remove}
+>
+	{deleting ? 'Deleting…' : 'Delete note'}
+</button>

@@ -30,11 +30,11 @@
 
 <section class="stats" aria-label="Workspace snapshot">
 	<article class="stat-card">
-		<strong>{data.stats.total}</strong>
-		<span>notes in your workspace</span>
+		<strong>{data.stats?.total ?? '—'}</strong>
+		<span>{data.stats ? 'notes in your workspace' : 'notes unavailable offline'}</span>
 	</article>
 	<article class="stat-card">
-		<strong>{data.stats.latestTitle ?? 'Start writing'}</strong>
+		<strong>{data.stats ? (data.stats.latestTitle ?? 'Start writing') : '—'}</strong>
 		<span>most recently updated</span>
 	</article>
 	<article class="stat-card">

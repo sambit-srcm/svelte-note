@@ -1,6 +1,6 @@
-import type { PageServerLoad } from './$types';
+import type { PageLoad } from './$types';
 
-export const load: PageServerLoad = () => {
+export const load: PageLoad = () => {
 	return {
 		features: [
 			{

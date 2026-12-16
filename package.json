@@ -21,7 +21,9 @@
 		"test:unit:watch": "vitest",
 		"test:e2e": "playwright test",
 		"test": "npm run test:unit && npm run test:e2e",
-		"quality": "npm run check && npm run lint && npm run format:check && npm run test:unit"
+		"quality": "npm run check && npm run lint && npm run format:check && npm run test:unit",
+		"dev:mobile": "vite dev --host",
+		"build:mobile": "VITE_MOBILE_BUILD=1 vite build"
 	},
 	"lint-staged": {
 		"*.{js,ts,svelte}": [
@@ -35,6 +37,7 @@
 	"devDependencies": {
 		"@eslint/js": "^10.0.1",
 		"@playwright/test": "^1.65.1",
+		"@sveltejs/adapter-static": "^4.0.1",
 		"@sveltejs/adapter-vercel": "^7.0.5",
 		"@sveltejs/kit": "^3.2.0",
 		"@sveltejs/vite-plugin-svelte": "^7.3.1",

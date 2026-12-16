@@ -17,5 +17,11 @@ bun.lockb
 # Static binaries / assets
 /static/
 
+# Capacitor shell (generated native projects + deps)
+/mobile/android
+/mobile/ios
+/mobile/node_modules
+/mobile/www
+
 # Misc
 /node_modules

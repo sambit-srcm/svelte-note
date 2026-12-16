@@ -1,0 +1,5 @@
+node_modules
+.DS_Store
+# Built from the web app by `npm run build:mobile` (repo root)
+/www
+/android/.idea

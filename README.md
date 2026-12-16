@@ -8,7 +8,8 @@ Built with SvelteKit SSR. Separate from `prod-react-app` and `my-capacitor-app`.
 
 - SvelteKit 3 + Svelte 5
 - TypeScript
-- `@sveltejs/adapter-vercel` for Vercel SSR
+- `@sveltejs/adapter-vercel` for Vercel SSR (web)
+- `@sveltejs/adapter-static` for the Capacitor bundle (`mobile/`)
 - File-backed notes store in `.data/notes.json`
 - ESLint, Prettier, Husky, lint-staged
 - Vitest + Testing Library
@@ -26,11 +27,37 @@ Built with SvelteKit SSR. Separate from `prod-react-app` and `my-capacitor-app`.
 | `/notes/new`  | Create note               |
 | `/notes/[id]` | View / edit / delete note |
 
+## JSON API
+
+Pages load data through a typed client (`src/lib/api/notes-client.ts`) that calls these routes, so web (SSR) and mobile (static bundle) share one data path.
+
+| Method | Path              | Result                              |
+| ------ | ----------------- | ----------------------------------- |
+| GET    | `/api/notes`      | `{ notes }`                         |
+| POST   | `/api/notes`      | `201 { note }`                      |
+| GET    | `/api/notes/[id]` | `{ note }` or `404`                 |
+| PUT    | `/api/notes/[id]` | `{ note }`                          |
+| DELETE | `/api/notes/[id]` | `204`                               |
+| GET    | `/api/stats`      | `{ stats: { total, latestTitle } }` |
+
+Errors are `{ error: { code, message } }`. Mutating requests must send `content-type: application/json`
+(SvelteKit's CSRF check rejects cross-origin writes that could skip a CORS preflight).
+
+CORS is enabled for `/api/*` for the Capacitor origins (`https://localhost`, `http://localhost`,
+`capacitor://localhost`). Add more with `CORS_ALLOWED_ORIGINS` (comma-separated).
+
+## Mobile (Capacitor)
+
+`mobile/` bundles a static build of this app (`npm run build:mobile`, needs `VITE_API_BASE`) that hydrates from the API above.
+See [mobile/README.md](./mobile/README.md).
+
 ## Scripts
 
 ```bash
 npm run dev           # local SSR dev server
 npm run build         # production Vercel build
+npm run dev:mobile    # dev server reachable from an emulator (--host)
+npm run build:mobile  # static bundle -> mobile/www (VITE_API_BASE required)
 npm run preview       # preview production build
 npm run check         # svelte-check
 npm run lint          # ESLint
